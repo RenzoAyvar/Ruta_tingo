@@ -1,0 +1,2 @@
+ORS_API_KEY=tu_clave_aqui
+ALLOWED_ORIGIN=http://localhost:5173
