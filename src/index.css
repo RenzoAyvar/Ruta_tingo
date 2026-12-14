@@ -1,10 +1,10 @@
 :root {
-  --teal: #0F766E;
-  --teal-light: #DDF3E8;
-  --paper: #F5F8F6;
-  --ink: #172B2A;
-  --muted: #71817D;
-  --blue: #2678E8;
+  --teal: #77AF9C;
+  --teal-light: #8CD790;
+  --paper: #AAFCB8;
+  --ink: #FE5D26;
+  --muted: #77AF9C;
+  --blue: #FE5D26;
   font-family: 'Aptos', 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--paper);
