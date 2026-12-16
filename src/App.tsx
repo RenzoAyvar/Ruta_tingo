@@ -84,8 +84,8 @@ function App() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <header className="brand"><div className="brand-mark"><img src="/public/images/logo_Ruta_tingo_simple.png" alt="Ruta Tingo" /></div><div><strong>Ruta Tingo</strong><span>Explora Tingo María</span></div></header>
-        <label className="search-field"><Search size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar atractivo" aria-label="Buscar atractivo" /></label>
+        <header className="brand"><div className="brand-mark"><img src="/images/Logo_Ruta_tingo_simple.png" alt="Ruta Tingo" /></div><div><strong>Ruta Tingo</strong><span>Explora Tingo María</span></div></header>
+        <label className="search-field"><Search size={20} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar atractivo" aria-label="Buscar atractivo" /></label>
         <div className="category-row">{categories.map(item => <button key={item} className={category === item ? 'chip active' : 'chip'} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="place-list">
           {filteredPlaces.map(place => (

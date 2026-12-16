@@ -16,7 +16,7 @@ button { cursor: pointer; }
 .app-shell { display: grid; grid-template-columns: 380px minmax(0, 1fr); height: 100svh; overflow: hidden; }
 .sidebar { z-index: 500; display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #fff; border-right: 1px solid #DFE7E3; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 10px; height: 48px; }
-.brand-mark img { width: 42px; height: 42px; object-fit: contain; }
+.brand-mark img { width: 52px; height: 52px; object-fit: contain; }
 .brand strong { display: block; font-size: 17px; }.brand span { display: block; color: var(--muted); font-size: 12px; }
 .search-field, .address-search { height: 44px; display: flex; align-items: center; gap: 8px; border: 1px solid #DDE7E2; border-radius: 8px; background: var(--paper); }
 .search-field { padding: 0 12px; }.search-field input, .address-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--ink); }

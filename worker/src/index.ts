@@ -18,6 +18,27 @@ function validCoordinate(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
+async function logDirectionsProviderError(response: Response, apiKey: string) {
+  let detail = 'El proveedor devolvió un error sin detalle legible.'
+
+  try {
+    const data: unknown = await response.clone().json()
+    if (data && typeof data === 'object') {
+      const error = (data as Record<string, unknown>).error
+      if (typeof error === 'string') detail = error
+      else if (error && typeof error === 'object') {
+        const message = (error as Record<string, unknown>).message
+        if (typeof message === 'string') detail = message
+      }
+    }
+  } catch {
+    detail = 'El proveedor devolvió un error que no está en formato JSON.'
+  }
+
+  const safeDetail = detail.split(apiKey).join('[redacted]').slice(0, 300)
+  console.error(`[ORS directions] HTTP ${response.status}: ${safeDetail}`)
+}
+
 async function orsFetch(url: string, env: Env, body?: unknown) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15000)
@@ -56,7 +77,7 @@ export default {
       if (!env.ORS_API_KEY) return json({ error: 'El proveedor de rutas no está configurado.' }, 503, headers)
 
       try {
-        const response = await orsFetch(`https://api.openrouteservice.org/geocode/search?text=${encodeURIComponent(text)}&size=5&boundary.country=PE&boundary.circle.lat=-9.295&boundary.circle.lon=-76.002&boundary.circle.radius=100`, env)
+        const response = await orsFetch(`https://api.heigit.org/pelias/v1/search?text=${encodeURIComponent(text)}&size=5&boundary.country=PE&boundary.circle.lat=-9.295&boundary.circle.lon=-76.002&boundary.circle.radius=100`, env)
         if (!response.ok) return json({ error: 'No se pudo consultar el proveedor de ubicaciones.' }, 502, headers)
         const data = await response.json() as any
         const features = Array.isArray(data?.features) ? data.features : []
@@ -80,14 +101,20 @@ export default {
       if (!env.ORS_API_KEY) return json({ error: 'El proveedor de rutas no está configurado.' }, 503, headers)
 
       try {
-        const response = await orsFetch(`https://api.openrouteservice.org/v2/directions/${profile}/geojson`, env, { coordinates: [start, end], instructions: true, language: 'es', units: 'km' })
+        const response = await orsFetch(`https://api.heigit.org/openrouteservice/v2/directions/${profile}/geojson`, env, { coordinates: [start, end], instructions: true, language: 'es', units: 'km' })
         if (response.status === 404) return json({ error: 'No se encontró una ruta para estos puntos.' }, 404, headers)
-        if (!response.ok) return json({ error: 'No se pudo calcular la ruta con el proveedor.' }, 502, headers)
+        if (!response.ok) {
+          await logDirectionsProviderError(response, env.ORS_API_KEY)
+          return json({ error: 'No se pudo calcular la ruta con el proveedor.' }, 502, headers)
+        }
         const data = await response.json() as any
         const feature = data?.features?.[0]
         const summary = feature?.properties?.summary
         const segments = feature?.properties?.segments
-        if (!summary || !Array.isArray(feature?.geometry?.coordinates)) return json({ error: 'El proveedor no devolvió una ruta válida.' }, 502, headers)
+        if (!summary || !Array.isArray(feature?.geometry?.coordinates)) {
+          console.error('[ORS directions] La respuesta no contiene una ruta GeoJSON válida.')
+          return json({ error: 'El proveedor no devolvió una ruta válida.' }, 502, headers)
+        }
         const steps = segments?.flatMap((segment: any) => segment?.steps || []).map((step: any) => ({
           instruction: step?.instruction || 'Continúe por la vía indicada',
           distanceMeters: Number(step?.distance || 0),
